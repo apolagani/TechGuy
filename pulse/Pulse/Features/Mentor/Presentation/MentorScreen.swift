@@ -31,16 +31,19 @@ final class MentorViewModel {
         if myInterest == .mentor || myInterest == .both {
             // Reverse direction: members who want a mentor, scored with me
             // as their mentor — but displayed as themselves.
-            menteeSuggestions = members
-                .filter { $0.id != me.id && ($0.mentorInterest == .mentee || $0.mentorInterest == .both) }
-                .filter { $0.grade.rawValue <= me.grade.rawValue }
-                .map { candidate -> MentorMatch in
-                    let scored = MentorMatcher.score(user: candidate, mentor: me)
-                    return MentorMatch(mentor: candidate, score: scored.score, reasons: scored.reasons)
-                }
-                .sorted { $0.score != $1.score ? $0.score > $1.score : $0.mentor.id < $1.mentor.id }
-                .prefix(3)
-                .map { $0 }
+            var suggestions: [MentorMatch] = []
+            for candidate in members {
+                guard candidate.id != me.id else { continue }
+                guard candidate.mentorInterest == .mentee || candidate.mentorInterest == .both else { continue }
+                guard candidate.grade.rawValue <= me.grade.rawValue else { continue }
+                let scored = MentorMatcher.score(user: candidate, mentor: me)
+                suggestions.append(MentorMatch(mentor: candidate, score: scored.score, reasons: scored.reasons))
+            }
+            suggestions.sort { lhs, rhs in
+                if lhs.score != rhs.score { return lhs.score > rhs.score }
+                return lhs.mentor.id < rhs.mentor.id
+            }
+            menteeSuggestions = Array(suggestions.prefix(3))
         }
         refreshRequested()
         isLoading = false

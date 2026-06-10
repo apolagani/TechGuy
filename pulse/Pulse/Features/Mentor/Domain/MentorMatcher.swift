@@ -22,13 +22,15 @@ enum MentorMatcher {
     }
 
     static func matches(for user: Member, in members: [Member], limit: Int = 5) -> [MentorMatch] {
-        candidates(for: user, in: members)
-            .map { score(user: user, mentor: $0) }
-            .sorted { lhs, rhs in
-                lhs.score != rhs.score ? lhs.score > rhs.score : lhs.mentor.id < rhs.mentor.id
-            }
-            .prefix(limit)
-            .map { $0 }
+        var scored: [MentorMatch] = []
+        for candidate in candidates(for: user, in: members) {
+            scored.append(score(user: user, mentor: candidate))
+        }
+        scored.sort { lhs, rhs in
+            if lhs.score != rhs.score { return lhs.score > rhs.score }
+            return lhs.mentor.id < rhs.mentor.id
+        }
+        return Array(scored.prefix(limit))
     }
 
     static func score(user: Member, mentor: Member) -> MentorMatch {
