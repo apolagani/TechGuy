@@ -197,7 +197,7 @@ struct ProfileEditSheet: View {
                                placeholder: "she/her", capitalization: .never)
                 ValidatedField(label: "School email", text: $vm.email,
                                placeholder: "you@school.k12.nv.us", error: vm.emailError,
-                               keyboard: .emailAddress, contentType: .email,
+                               keyboard: .emailAddress, contentType: .emailAddress,
                                capitalization: .never)
 
                 chapterPicker(vm)

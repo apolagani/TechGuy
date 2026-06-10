@@ -278,7 +278,7 @@ private struct ProfileStep: View {
                                placeholder: "Ava Tran", error: vm.nameError, contentType: .name)
                 ValidatedField(label: "School email", text: $vm.email,
                                placeholder: "you@school.k12.nv.us", error: vm.emailError,
-                               keyboard: .emailAddress, contentType: .email, capitalization: .never)
+                               keyboard: .emailAddress, contentType: .emailAddress, capitalization: .never)
                     .onChange(of: vm.email) { vm.suggestChapterFromEmail() }
                 Button("Use a demo school email") {
                     vm.fillDemoProfile()
